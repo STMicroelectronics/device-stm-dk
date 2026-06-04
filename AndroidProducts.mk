@@ -18,6 +18,6 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/aosp_dk.mk
 
 COMMON_LUNCH_CHOICES := \
-    aosp_dk-eng \
-    aosp_dk-userdebug \
-    aosp_dk-user
+    aosp_dk-trunk_staging-eng \
+    aosp_dk-trunk_staging-userdebug \
+    aosp_dk-trunk_staging-user
