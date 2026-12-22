@@ -51,6 +51,9 @@ BOARD_CAMERA ?= libcamera
 # Board HDMI option (default or no)
 BOARD_HDMI ?= default
 
+# Board NFC option (on or off)
+BOARD_NFC ?= off
+
 # Board first stage secure boot option (on or off)
 # First stage = boot until U-Boot start
 # Prerequisistes if enabled:
@@ -80,6 +83,7 @@ endif
 # Inherit from the Android Open Source Product configuration
 $(call inherit-product, frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk)
 $(call inherit-product, device/stm/stm32mp2/$(BOARD_NAME)/device.mk)
+
 $(call inherit-product-if-exists, frameworks/base/data/sounds/AudioPackageGo.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/languages_full.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_no_telephony.mk)

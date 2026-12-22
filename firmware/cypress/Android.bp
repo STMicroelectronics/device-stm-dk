@@ -1,3 +1,6 @@
+package {
+    default_applicable_licenses: ["firmware_cypress_license"],
+}
 
 license {
     name: "firmware_cypress_license",
@@ -7,7 +10,6 @@ license {
 // install License file on device
 prebuilt_firmware {
     name: "LICENCE.cypress",
-    licenses: ["firmware_cypress_license"],
     src: "LICENCE",
     sub_dir: "brcm",
     vendor: true,
@@ -27,7 +29,6 @@ genrule {
 
 prebuilt_firmware {
     name: "brcmfmac43430-sdio.txt",
-    licenses: ["firmware_cypress_license"],
     src: ":cyfmac43430_calibration",
     sub_dir: "brcm",
     vendor: true,
@@ -37,7 +38,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "brcmfmac43430-sdio.bin",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-fmac-fw/cyfmac43430-sdio.bin",
     sub_dir: "brcm",
     vendor: true,
@@ -45,7 +45,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "brcmfmac43430-sdio.clm_blob",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-fmac-fw/cyfmac43430-sdio.1DX.clm_blob",
     sub_dir: "brcm",
     vendor: true,
@@ -55,7 +54,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "BCM43430A1.hcd",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-bt-patch/BCM43430A1_001.002.009.0159.0528.1DX.hcd",
     sub_dir: "brcm",
     vendor: true,
@@ -75,7 +73,6 @@ genrule {
 
 prebuilt_firmware {
     name: "brcmfmac43439-sdio.txt",
-    licenses: ["firmware_cypress_license"],
     src: ":cyfmac43439_calibration",
     sub_dir: "brcm",
     vendor: true,
@@ -85,7 +82,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "brcmfmac43439-sdio.bin",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-fmac-fw/cyfmac43439-sdio.bin",
     sub_dir: "brcm",
     vendor: true,
@@ -93,7 +89,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "brcmfmac43439-sdio.clm_blob",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-fmac-fw/cyfmac43439-sdio.1YN.clm_blob",
     sub_dir: "brcm",
     vendor: true,
@@ -103,7 +98,6 @@ prebuilt_firmware {
 
 prebuilt_firmware {
     name: "BCM4343A2.hcd",
-    licenses: ["firmware_cypress_license"],
     src: "cyw-bt-patch/CYW4343A2_001.003.016.0031.0000.1YN.hcd",
     sub_dir: "brcm",
     symlinks: ["BCM.hcd"],

@@ -47,5 +47,7 @@ on boot
     # chown bluetooth net_bt /sys/class/rfkill/rfkill0/type
 
     setprop wifi.interface wlan0
+    setprop wifi.direct.interface p2p0
+    setprop vendor.wifi.brcmfmac.p2p_no_private_cmd true
 
 # wpa_supplicant now part of the APEX pakage com.android.hardware.wpa_supplicant

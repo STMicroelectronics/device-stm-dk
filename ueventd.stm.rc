@@ -47,7 +47,10 @@
 /dev/rtk_btusb             0660   bluetooth bluetooth
 
 # RFKILL
-/dev/rfkill                0660   system    system
+/dev/rfkill                0660   bluetooth bluetooth
+
+# NFC
+/dev/st21nfc               0660   nfc       nfc
 
 # Copro
 /dev/ttyRPMSG*             0770   system    system

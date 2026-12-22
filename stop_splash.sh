@@ -12,6 +12,10 @@ ENDPOINT_NAME="display"
 ADDR="0x59"
 TIMEOUT=10  # seconds to wait for /dev/rpmsg device
 
+BL_BRIGHTNESS="/sys/class/backlight/panel-lvds-backlight/brightness"
+LVDS_ENABLED="/sys/class/drm/card0-LVDS-1/enabled"
+MODESET_TIMEOUT=150  # x 0.1 s to wait for the first modeset
+
 ADDR_DEC=$((ADDR))
 
 find_existing_rpmsg_dev() {
@@ -111,5 +115,19 @@ if [ ${drm_available} -eq 1 ]; then
         echo STOP_SPLASH_SCREEN > $RPMSG_DEV
     else
         echo "PSPLASH M33: [error] no RPMSG available to communicate via remote proc">>/dev/kmsg
+    fi
+    # Hide the LVDS link retrain (white flash) of the first Linux modeset
+    if [ -w $BL_BRIGHTNESS ] && [ -e $LVDS_ENABLED ]; then
+        saved_brightness=$(cat $BL_BRIGHTNESS)
+        echo 0 > $BL_BRIGHTNESS
+        i=0
+        while [ $i -lt $MODESET_TIMEOUT ]; do
+            [ "$(cat $LVDS_ENABLED)" = "enabled" ] && break
+            sleep 0.1
+            i=$((i+1))
+        done
+        # connector->encoder is set before the CRTC is actually enabled
+        sleep 1
+        echo $saved_brightness > $BL_BRIGHTNESS
     fi
 fi

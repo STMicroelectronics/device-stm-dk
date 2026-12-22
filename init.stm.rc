@@ -119,13 +119,17 @@ on post-fs
     setrlimit memlock 8388608 8388608
 
     # load gpu kernel module
-    insmod /vendor/lib/modules/galcore.ko
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules galcore.ko
 
     # load other kernel modules asynchronously
     start init_driver
 
     # bugreport purpose
     chmod 0440 /proc/pagetypeinfo
+
+on post-fs && property:ro.vendor.nfc.enabled=1 && property:vendor.modules.ready=1
+    # Install driver
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules st21nfc.ko
 
 on late-fs
     # Mount RW partitions which need run fsck

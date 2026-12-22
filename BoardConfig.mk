@@ -335,7 +335,6 @@ BOOT_KERNEL_MODULES  += \
     adv7511.ko \
     display-connector.ko
 
-
 BOOT_KERNEL_MODULES_FILTER := $(foreach m,$(BOOT_KERNEL_MODULES),%/$(m))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(filter $(BOOT_KERNEL_MODULES_FILTER),$(KERNEL_MODULES))
 
@@ -369,14 +368,17 @@ BOARD_KERNEL_CMDLINE := serdev_ttyport.pdev_tty_port=ttyXXX
 BOARD_KERNEL_CMDLINE += root=/dev/ram rw rootfstype=ext4 rootwait
 BOARD_KERNEL_CMDLINE += init=/init firmware_class.path=/vendor/firmware blk-crypto-fallback.num_keyslots=1
 
+# Test memory configuration (1G, 2G or 4G)
+# BOARD_KERNEL_CMDLINE += mem=2G
+
 ifneq ($(TARGET_BUILD_VARIANT),user)
 
+BOARD_KERNEL_CMDLINE += loglevel=4
 BOARD_KERNEL_CMDLINE += no_console_suspend
-BOARD_KERNEL_CMDLINE += loglevel=8
-BOARD_KERNEL_CMDLINE += printk.devkmsg=on
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_KERNEL_CMDLINE += console=ttySTM0,115200
 # BOARD_KERNEL_CMDLINE += earlycon=serial0
+
+BOARD_KERNEL_CMDLINE += printk.devkmsg=on
 
 # Enable graphic trace (drm)
 # BOARD_KERNEL_CMDLINE += drm.debug=0x3f
@@ -409,6 +411,10 @@ BOARD_BOOTCONFIG += androidboot.console=ttySTM0
 BOARD_BOOTCONFIG += androidboot.hardware=stm androidboot.fake_battery=1
 BOARD_BOOTCONFIG += androidboot.ddr_size=4GB
 
+ifneq ($(TARGET_BUILD_VARIANT),user)
+BOARD_BOOTCONFIG += androidboot.selinux=permissive
+endif
+
 # TODO : migrate in U-Boot
 BOARD_BOOTCONFIG += androidboot.dtbo_idx=0
 
@@ -429,10 +435,7 @@ BOARD_BOOTCONFIG += androidboot.load_modules_parallel=true
 # =========================================================== #
 
 # bluetooth configuration
-BOARD_HAVE_BLUETOOTH := false
-BOARD_HAVE_BLUETOOTH_LINUX := false
-# BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR ?= device/stm/stm32mp2/$(BOARD_NAME)/network/bt
-BOARD_VENDOR_SEPOLICY_DIRS += system/bt/vendor_libs/linux/sepolicy
+BOARD_HAVE_BLUETOOTH := true
 
 # wi-fi configuration
 ifeq ($(BOARD_WLAN_INTERFACE), wlan0)
@@ -443,7 +446,7 @@ BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
-WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}}
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}}
 #WIFI_DRIVER_FW_PATH_AP := "/vendor/firmware/xxx.fw"
 #WIFI_DRIVER_FW_PATH_STA := "/vendor/firmware/xxx.fw"
 #WIFI_DRIVER_FW_PATH_P2P := "/vendor/firmware/xxx.fw"

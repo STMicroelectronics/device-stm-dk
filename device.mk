@@ -60,18 +60,18 @@ DONT_UNCOMPRESS_PRIV_APPS_DEXS := true
 
 PRODUCT_PROPERTY_OVERRIDES += ro.control_privapp_permissions=enforce
 
-# Reduce loglevel by default
-# PRODUCT_PROPERTY_OVERRIDES += \
-# 	persist.log.tag=W
-
 # Call deleteAllKeys if vold detects a factory reset
 PRODUCT_VENDOR_PROPERTIES += ro.crypto.metadata_init_delete_all_keys.enabled=true
 
 # Reduces GC frequency of foreground apps by 50%
 PRODUCT_PROPERTY_OVERRIDES += dalvik.vm.foreground-heap-growth-multiplier=2.0
 
-# Setting Overlay
-DEVICE_PACKAGE_OVERLAYS := device/stm/stm32mp2/$(BOARD_NAME)/overlay
+# Setting Overlay (Runtime Resource Overlays, see overlay/*/Android.bp)
+PRODUCT_PACKAGES += \
+	Stm32mp2DkFrameworkResOverlay \
+	Stm32mp2DkSystemUIOverlay \
+	Stm32mp2DkSettingsProviderOverlay \
+	Stm32mp2DkTetheringOverlay
 
 # ZRAM writeback (default values)
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -273,7 +273,10 @@ PRODUCT_PACKAGES_REMOVE += \
 PRODUCT_COPY_FILES += \
 	device/stm/stm32mp2/$(BOARD_NAME)/media/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
 	device/stm/stm32mp2/$(BOARD_NAME)/media/audio/primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/primary_audio_policy_configuration.xml \
+	device/stm/stm32mp2/$(BOARD_NAME)/media/audio/mixer_paths.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths.xml \
 	frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
+	frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
+	frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml \
 	frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
 	frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml
 
@@ -283,6 +286,15 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
 	android.hardware.audio.parameter_parser.example_service \
 	com.android.hardware.audio
+
+# Add 'tinycap', 'tinyplay', 'tinymix' and 'tinypcminfo" only for userdebug build
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+	PRODUCT_PACKAGES += \
+		tinycap \
+		tinyplay \
+		tinymix \
+		tinypcminfo
+endif
 
 # audio feature declaration
 PRODUCT_COPY_FILES += \
@@ -470,9 +482,39 @@ PRODUCT_PRODUCT_PROPERTIES += \
 
 PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.ethernet.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.ethernet.xml \
-	frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml
+	frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
+	frameworks/native/data/etc/android.hardware.wifi.direct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.direct.xml
+
+ifneq ($(TARGET_BUILD_VARIANT),user)
+PRODUCT_PACKAGES += \
+	wpa_cli
+endif
 
 #### NETWORK END ####
+
+#### BLUETOOTH START ####
+
+# Bluetooth profiles for a tablet-like device (no telephony):
+# - GATT: BLE foundation
+# - A2DP source + AVRCP target: audio playback to headsets and remote control
+# - HID host: keyboards, mice, gamepads
+# - OPP: object push (file transfer)
+PRODUCT_VENDOR_PROPERTIES += \
+	bluetooth.profile.gatt.enabled=true \
+	bluetooth.profile.a2dp.source.enabled=true \
+	bluetooth.profile.avrcp.target.enabled=true \
+	bluetooth.profile.hid.host.enabled=true \
+	bluetooth.profile.opp.enabled=true
+
+# Class of device: Computer / Tablet (0x30011C)
+# service = Audio + Object Transfer (0x30 = 48), major = Computer (0x01), minor = Tablet (7 << 2 = 0x1C = 28)
+PRODUCT_VENDOR_PROPERTIES += bluetooth.device.class_of_device=48,1,28
+
+# Bluetooth HAL - talks to the kernel hci0 (brcm,bcm43438-bt on usart1) over an HCI socket
+PRODUCT_PACKAGES += \
+	android.hardware.bluetooth-service.default
+
+#### BLUETOOTH END ####
 
 #### USB START ####
 
@@ -551,6 +593,41 @@ PRODUCT_PACKAGES += \
 
 #### SYSTEM END ####
 
+#### NFC START ####
+ifeq ($(BOARD_NFC), on)
+
+# hardware service
+PRODUCT_PACKAGES += \
+	android.hardware.nfc-service.st
+
+# configuration file
+PRODUCT_COPY_FILES += \
+	device/stm/stm32mp2/$(BOARD_NAME)/nfc/libnfc-hal-st.conf.st25rn300:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-hal-st.conf
+
+# add permissions
+PRODUCT_COPY_FILES += \
+	frameworks/native/data/etc/android.hardware.nfc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.xml \
+	frameworks/native/data/etc/android.hardware.nfc.hce.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.nfc.hce.xml
+
+# enable feature (install required driver modules)
+PRODUCT_PRODUCT_PROPERTIES += \
+	ro.vendor.nfc.enabled=1
+
+PRODUCT_SYSTEM_PROPERTIES += \
+	persist.nfc.debug_enabled=false
+
+else
+
+PRODUCT_PACKAGES += \
+	remove-NfcNci
+
+PRODUCT_PRODUCT_PROPERTIES += \
+	ro.vendor.nfc.enabled=0
+
+endif
+
+#### NFC END ####
+
 # Memory
 PRODUCT_PACKAGES += \
 	libion
@@ -600,14 +677,19 @@ PRODUCT_PACKAGES += \
 	remove-Telecom \
 	remove-TeleService \
 	remove-MmsService \
-	remove-NfcNci \
-	remove-MusicFX
+	remove-MusicFX \
+	remove-Calendar \
+	remove-DeskClock \
+	remove-QuickSearchBox \
+	remove-Contacts
 
 PRODUCT_PACKAGES += \
 	STLauncher \
 	STVideo \
 	STGraphics \
-	STCamera
+	STCamera \
+	STAudio \
+	STCom
 
 PRODUCT_PACKAGES += \
 	STVulkan
@@ -616,7 +698,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_DEXPREOPT_SPEED_APPS += \
 	STLauncher \
 	STVideo \
-	STGraphics
+	STGraphics \
+	STAudio
 
 # Integrate STPerf only in debug build
 ifneq ($(TARGET_BUILD_VARIANT),user)
@@ -634,10 +717,11 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 endif
 
-# Intergrate Updater Sample only in debug build
+# Updater Sample application
 ifneq ($(TARGET_BUILD_VARIANT),user)
-PRODUCT_PACKAGES += \
-	SystemUpdaterSample
+# TODO : validate update engine solution
+# PRODUCT_PACKAGES += \
+# 	SystemUpdaterSample
 endif
 
 endif
